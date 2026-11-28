@@ -59,26 +59,32 @@ export function AsciiPreview({
       </div>
 
       <div
-        className="flex min-h-[280px] min-w-0 items-center justify-center overflow-auto rounded-2xl border border-slate-800 p-3 sm:min-h-[420px] sm:p-4"
+        className="relative flex min-h-[280px] min-w-0 items-center justify-center overflow-auto rounded-2xl border border-slate-800 p-3 sm:min-h-[420px] sm:p-4"
         style={settings.transparentBackground ? checkerboardBackground : { backgroundColor: settings.backgroundColor }}
+        aria-busy={isProcessing}
       >
         {error ? (
           <p className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100" role="alert">
             {error}
           </p>
-        ) : isProcessing ? (
-          <p className="text-sm text-slate-200">Generating ASCII preview...</p>
         ) : result ? (
           <canvas
             ref={canvasRef}
             className="h-auto max-w-full rounded-xl shadow-xl shadow-slate-950/30"
             aria-label="Charly ASCII preview"
           />
+        ) : isProcessing ? (
+          <p className="text-sm text-slate-200">Generating ASCII preview...</p>
         ) : (
           <p className="max-w-md text-center text-sm text-slate-300">
             Upload an image to see the generated ASCII art here.
           </p>
         )}
+        {isProcessing && result && !error ? (
+          <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-slate-900/80 px-3 py-1 text-xs text-slate-200">
+            Updating...
+          </span>
+        ) : null}
       </div>
     </section>
   );
