@@ -10,6 +10,8 @@ export type CanvasRenderOptions = {
   fontSize?: number;
   lineHeight?: number;
   padding?: number;
+  /** Backing-store pixels per CSS pixel; pass `window.devicePixelRatio` for sharp on-screen output. */
+  pixelRatio?: number;
 };
 
 export function estimateCellWidth(fontSize: number): number {
@@ -45,10 +47,14 @@ export function renderAsciiToCanvas(
   const lineHeightPx = fontSize * lineHeight;
   const width = Math.ceil(result.columns * cellWidth + padding * 2);
   const height = Math.ceil(result.rows * lineHeightPx + padding * 2);
+  const pixelRatio = Math.max(1, options.pixelRatio ?? 1);
 
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = Math.round(width * pixelRatio);
+  canvas.height = Math.round(height * pixelRatio);
 
+  canvas.style.width = `${width}px`;
+
+  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   context.clearRect(0, 0, width, height);
 
   if (!settings.transparentBackground) {

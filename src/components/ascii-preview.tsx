@@ -39,6 +39,7 @@ export function AsciiPreview({
     renderAsciiToCanvas(canvasRef.current, result, settings, {
       fontSize: DEFAULT_PREVIEW_FONT_SIZE,
       padding: DEFAULT_PADDING,
+      pixelRatio: window.devicePixelRatio,
     });
   }, [result, settings]);
 
