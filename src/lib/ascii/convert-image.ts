@@ -20,6 +20,10 @@ export function calculateBrightness(
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
+export function isDarkColor(color: RgbColor): boolean {
+  return calculateBrightness(color.red, color.green, color.blue) < 128;
+}
+
 export function adjustChannel(
   value: number,
   brightness: number,
@@ -136,6 +140,9 @@ export function convertImageToAscii(
     ? { red: 255, green: 255, blue: 255 }
     : backgroundColor;
   const characters = settings.characterSet || " ";
+  // Dense characters read as "bright" on a dark background, so flip the ramp there.
+  const invert =
+    settings.invert !== (!settings.transparentBackground && isDarkColor(backgroundColor));
 
   for (let rowIndex = 0; rowIndex < rows; rowIndex += 1) {
     const row = [] as AsciiResult["cells"][number];
@@ -171,7 +178,7 @@ export function convertImageToAscii(
         brightnessSample.blue,
       );
       const character =
-        sourceAlpha < 12 ? " " : getCharacter(brightness, characters, settings.invert);
+        sourceAlpha < 12 ? " " : getCharacter(brightness, characters, invert);
       const displayColor =
         settings.outputMode === "monochrome" ? foregroundColor : sampledColor;
       const finalColor = settings.transparentBackground

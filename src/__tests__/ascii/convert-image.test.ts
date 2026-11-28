@@ -5,6 +5,7 @@ import {
   calculateRows,
   compositeRgba,
   getCharacter,
+  isDarkColor,
   parseHexColor,
 } from "@/lib/ascii/convert-image";
 
@@ -22,6 +23,11 @@ describe("convert-image helpers", () => {
   it("supports inverted brightness mapping", () => {
     expect(getCharacter(0, "@%#*+=-:. ", true)).toBe(" ");
     expect(getCharacter(255, "@%#*+=-:. ", true)).toBe("@");
+  });
+
+  it("detects dark background colors", () => {
+    expect(isDarkColor(parseHexColor("#020617"))).toBe(true);
+    expect(isDarkColor(parseHexColor("#ffffff"))).toBe(false);
   });
 
   it("calculates rows with monospace aspect-ratio correction", () => {
