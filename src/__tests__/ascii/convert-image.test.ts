@@ -31,8 +31,8 @@ describe("convert-image helpers", () => {
   });
 
   it("calculates rows with monospace aspect-ratio correction", () => {
-    expect(calculateRows(80, 400, 400)).toBe(44);
-    expect(calculateRows(80, 800, 400)).toBe(22);
+    expect(calculateRows(80, 400, 400)).toBe(45);
+    expect(calculateRows(80, 800, 400)).toBe(23);
   });
 
   it("adjusts channels with brightness and contrast", () => {

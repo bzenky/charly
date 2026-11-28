@@ -1,6 +1,5 @@
 import type { AsciiResult, AsciiSettings } from "@/types/ascii";
-
-export const DEFAULT_CHARACTER_ASPECT_RATIO = 0.55;
+import { CHARACTER_ASPECT_RATIO } from "@/lib/ascii/render-constants";
 
 export type RgbColor = {
   red: number;
@@ -82,7 +81,7 @@ export function calculateRows(
   columns: number,
   imageWidth: number,
   imageHeight: number,
-  characterAspectRatio = DEFAULT_CHARACTER_ASPECT_RATIO,
+  characterAspectRatio = CHARACTER_ASPECT_RATIO,
 ): number {
   if (columns <= 0 || imageWidth <= 0 || imageHeight <= 0) {
     return 1;
@@ -204,6 +203,6 @@ export function convertImageToAscii(
     cells,
     sourceWidth: image.naturalWidth || image.width,
     sourceHeight: image.naturalHeight || image.height,
-    characterAspectRatio: DEFAULT_CHARACTER_ASPECT_RATIO,
+    characterAspectRatio: CHARACTER_ASPECT_RATIO,
   };
 }
