@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AsciiPreview } from "@/components/ascii-preview";
 import { AvatarUploader } from "@/components/avatar-uploader";
 import { ControlsPanel } from "@/components/controls-panel";
-import { ExportPanel } from "@/components/export-panel";
+import { ExportPanel, type PngScale } from "@/components/export-panel";
 import { MarkdownSnippet } from "@/components/markdown-snippet";
 import { convertImageToAscii } from "@/lib/ascii/convert-image";
 import {
@@ -84,6 +84,7 @@ export function AsciiAvatarApp() {
   const [processingError, setProcessingError] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
   const [exportBaseName, setExportBaseName] = useState("ascii-avatar");
+  const [pngScale, setPngScale] = useState<PngScale>(2);
   const [lastExportFormat, setLastExportFormat] = useState<ExportFormat>("svg");
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
 
@@ -229,6 +230,7 @@ export function AsciiAvatarApp() {
       renderAsciiToCanvas(canvas, asciiResult, settings, {
         fontSize: DEFAULT_EXPORT_FONT_SIZE,
         padding: DEFAULT_PADDING,
+        pixelRatio: pngScale,
       });
 
       const blob = await canvasToBlob(canvas, "image/png");
@@ -325,9 +327,11 @@ export function AsciiAvatarApp() {
 
           <ExportPanel
             baseName={exportBaseName}
+            pngScale={pngScale}
             disabled={!selectedFile || !asciiResult}
             error={exportError}
             onBaseNameChange={setExportBaseName}
+            onPngScaleChange={setPngScale}
             onExportPng={handleExportPng}
             onExportSvg={handleExportSvg}
           />
