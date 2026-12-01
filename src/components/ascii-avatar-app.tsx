@@ -1,18 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { AsciiPreview } from "@/components/ascii-preview";
 import { AvatarUploader } from "@/components/avatar-uploader";
 import { ControlsPanel } from "@/components/controls-panel";
 import { ExportPanel, type PngScale } from "@/components/export-panel";
 import { MarkdownSnippet, type CopyFeedback } from "@/components/markdown-snippet";
+import { useLoadedImage } from "@/hooks/use-loaded-image";
 import { convertImageToAscii } from "@/lib/ascii/convert-image";
 import {
   buildDownloadFilename,
   downloadBlob,
   sanitizeBaseName,
 } from "@/lib/ascii/download-file";
-import { loadImageFromFile } from "@/lib/ascii/load-image";
 import { createMarkdownSnippet, DEFAULT_IMAGE_FOLDER } from "@/lib/ascii/markdown";
 import {
   CHARACTER_PRESETS,
@@ -74,15 +74,9 @@ function GitHubIcon() {
 
 export function AsciiAvatarApp() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [sourceImage, setSourceImage] = useState<HTMLImageElement | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(null);
   const [selectedPreset, setSelectedPreset] = useState<CharacterPresetSelection>(DEFAULT_PRESET);
   const [settings, setSettings] = useState<AsciiSettings>(DEFAULT_SETTINGS);
-  const [asciiResult, setAsciiResult] = useState<AsciiResult | null>(null);
-  const [isLoadingImage, setIsLoadingImage] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-  const [processingError, setProcessingError] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
   const [exportBaseName, setExportBaseName] = useState("ascii-avatar");
   const [pngScale, setPngScale] = useState<PngScale>(2);
@@ -90,83 +84,26 @@ export function AsciiAvatarApp() {
   const [lastExportFormat, setLastExportFormat] = useState<ExportFormat>("svg");
   const [copyFeedback, setCopyFeedback] = useState<CopyFeedback | null>(null);
 
-  useEffect(() => {
-    if (!selectedFile) {
-      setPreviewUrl(null);
-      return;
+  const loadedImage = useLoadedImage(selectedFile);
+  const uploadError = validationError ?? loadedImage.error;
+
+  // Controls update `settings` immediately; the conversion re-runs on the deferred
+  // copy so slider drags stay responsive. Preview and exports render with the same
+  // deferred settings so they always match the result they draw.
+  const renderSettings = useDeferredValue(settings);
+  const isProcessing = renderSettings !== settings;
+  const conversion = useMemo((): { result: AsciiResult | null; error: string | null } => {
+    if (!loadedImage.image) {
+      return { result: null, error: null };
     }
 
-    const objectUrl = URL.createObjectURL(selectedFile);
-    setPreviewUrl(objectUrl);
-
-    return () => {
-      URL.revokeObjectURL(objectUrl);
-    };
-  }, [selectedFile]);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    if (!selectedFile) {
-      setSourceImage(null);
-      setAsciiResult(null);
-      return;
+    try {
+      return { result: convertImageToAscii(loadedImage.image, renderSettings), error: null };
+    } catch (error: unknown) {
+      return { result: null, error: getErrorMessage(error) };
     }
-
-    setIsLoadingImage(true);
-    setProcessingError(null);
-
-    loadImageFromFile(selectedFile)
-      .then((image) => {
-        if (cancelled) {
-          return;
-        }
-
-        setSourceImage(image);
-      })
-      .catch((error: unknown) => {
-        if (cancelled) {
-          return;
-        }
-
-        setSourceImage(null);
-        setAsciiResult(null);
-        setUploadError(getErrorMessage(error));
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setIsLoadingImage(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [selectedFile]);
-
-  useEffect(() => {
-    if (!sourceImage) {
-      return;
-    }
-
-    setIsProcessing(true);
-    setProcessingError(null);
-
-    const timeoutId = window.setTimeout(() => {
-      try {
-        setAsciiResult(convertImageToAscii(sourceImage, settings));
-      } catch (error: unknown) {
-        setAsciiResult(null);
-        setProcessingError(getErrorMessage(error));
-      } finally {
-        setIsProcessing(false);
-      }
-    }, 75);
-
-    return () => {
-      window.clearTimeout(timeoutId);
-    };
-  }, [sourceImage, settings]);
+  }, [loadedImage.image, renderSettings]);
+  const asciiResult = conversion.result;
 
   useEffect(() => {
     setCopyFeedback(null);
@@ -185,11 +122,11 @@ export function AsciiAvatarApp() {
     const validation = validateImageFile(file, MAX_IMAGE_FILE_SIZE);
 
     if (!validation.ok) {
-      setUploadError(validation.error);
+      setValidationError(validation.error);
       return;
     }
 
-    setUploadError(null);
+    setValidationError(null);
     setExportError(null);
     setSelectedFile(file);
     setExportBaseName(deriveDefaultBaseName(file.name));
@@ -229,7 +166,7 @@ export function AsciiAvatarApp() {
       setExportError(null);
 
       const canvas = document.createElement("canvas");
-      renderAsciiToCanvas(canvas, asciiResult, settings, {
+      renderAsciiToCanvas(canvas, asciiResult, renderSettings, {
         fontSize: DEFAULT_EXPORT_FONT_SIZE,
         padding: DEFAULT_PADDING,
         pixelRatio: pngScale,
@@ -253,7 +190,7 @@ export function AsciiAvatarApp() {
     try {
       setExportError(null);
 
-      const svg = renderAsciiToSvg(asciiResult, settings, {
+      const svg = renderAsciiToSvg(asciiResult, renderSettings, {
         fontSize: DEFAULT_EXPORT_FONT_SIZE,
         padding: DEFAULT_PADDING,
       });
@@ -320,9 +257,9 @@ export function AsciiAvatarApp() {
       <section className="grid min-w-0 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
         <div className="min-w-0 space-y-6">
           <AvatarUploader
-            previewUrl={previewUrl}
+            previewUrl={loadedImage.previewUrl}
             error={uploadError}
-            isLoading={isLoadingImage}
+            isLoading={loadedImage.isLoading}
             onFileSelect={handleFileSelect}
           />
 
@@ -339,9 +276,9 @@ export function AsciiAvatarApp() {
         <div className="min-w-0 space-y-6">
           <AsciiPreview
             result={asciiResult}
-            settings={settings}
-            isProcessing={isProcessing || isLoadingImage}
-            error={processingError}
+            settings={renderSettings}
+            isProcessing={isProcessing || loadedImage.isLoading}
+            error={conversion.error}
           />
 
           <ExportPanel
