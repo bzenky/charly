@@ -1,17 +1,23 @@
 "use client";
 
+export type CopyFeedback = { tone: "success" | "error"; message: string };
+
 type MarkdownSnippetProps = {
   snippet: string;
   disabled: boolean;
-  copyStatus: "idle" | "copied" | "error";
+  textDisabled: boolean;
+  copyFeedback: CopyFeedback | null;
   onCopy: () => void | Promise<void>;
+  onCopyText: () => void | Promise<void>;
 };
 
 export function MarkdownSnippet({
   snippet,
   disabled,
-  copyStatus,
+  textDisabled,
+  copyFeedback,
   onCopy,
+  onCopyText,
 }: MarkdownSnippetProps) {
   return (
     <section
@@ -62,14 +68,30 @@ export function MarkdownSnippet({
         </p>
       </div>
 
-      {copyStatus === "copied" ? (
-        <p className="mt-3 text-sm text-emerald-300">Copied to clipboard.</p>
-      ) : null}
-      {copyStatus === "error" ? (
-        <p className="mt-3 text-sm text-rose-300">
-          Clipboard access failed. You can still copy the snippet manually.
+      <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-slate-800 bg-slate-950/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-slate-300">
+          No image file? Paste the art as a text code block instead. Colors are dropped.
         </p>
-      ) : null}
+        <button
+          type="button"
+          onClick={() => {
+            void onCopyText();
+          }}
+          disabled={textDisabled}
+          className="shrink-0 rounded-2xl border border-slate-700 bg-slate-950/50 px-3 py-2 text-sm font-medium text-slate-100 transition-all duration-200 hover:border-slate-500 hover:bg-slate-950 disabled:cursor-not-allowed disabled:border-slate-800 disabled:text-slate-400"
+        >
+          Copy as text
+        </button>
+      </div>
+
+      <p
+        role="status"
+        className={`text-sm ${copyFeedback ? "mt-3" : ""} ${
+          copyFeedback?.tone === "error" ? "text-rose-300" : "text-emerald-300"
+        }`}
+      >
+        {copyFeedback?.message}
+      </p>
     </section>
   );
 }

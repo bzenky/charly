@@ -5,7 +5,7 @@ import { AsciiPreview } from "@/components/ascii-preview";
 import { AvatarUploader } from "@/components/avatar-uploader";
 import { ControlsPanel } from "@/components/controls-panel";
 import { ExportPanel, type PngScale } from "@/components/export-panel";
-import { MarkdownSnippet } from "@/components/markdown-snippet";
+import { MarkdownSnippet, type CopyFeedback } from "@/components/markdown-snippet";
 import { convertImageToAscii } from "@/lib/ascii/convert-image";
 import {
   buildDownloadFilename,
@@ -24,6 +24,7 @@ import {
 } from "@/lib/ascii/render-constants";
 import { canvasToBlob, renderAsciiToCanvas } from "@/lib/ascii/render-canvas";
 import { renderAsciiToSvg } from "@/lib/ascii/render-svg";
+import { asciiToText, createTextSnippet } from "@/lib/ascii/text";
 import {
   MAX_IMAGE_FILE_SIZE,
   validateImageFile,
@@ -86,7 +87,7 @@ export function AsciiAvatarApp() {
   const [exportBaseName, setExportBaseName] = useState("ascii-avatar");
   const [pngScale, setPngScale] = useState<PngScale>(2);
   const [lastExportFormat, setLastExportFormat] = useState<ExportFormat>("svg");
-  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
+  const [copyFeedback, setCopyFeedback] = useState<CopyFeedback | null>(null);
 
   useEffect(() => {
     if (!selectedFile) {
@@ -167,8 +168,8 @@ export function AsciiAvatarApp() {
   }, [sourceImage, settings]);
 
   useEffect(() => {
-    setCopyStatus("idle");
-  }, [exportBaseName, lastExportFormat]);
+    setCopyFeedback(null);
+  }, [exportBaseName, lastExportFormat, asciiResult]);
 
   const markdownSnippet = useMemo(() => {
     const fileName = buildDownloadFilename(exportBaseName, lastExportFormat);
@@ -265,13 +266,30 @@ export function AsciiAvatarApp() {
     }
   };
 
-  const handleCopyMarkdown = async () => {
+  const copyToClipboard = async (text: string, successMessage: string) => {
     try {
-      await navigator.clipboard.writeText(markdownSnippet);
-      setCopyStatus("copied");
+      await navigator.clipboard.writeText(text);
+      setCopyFeedback({ tone: "success", message: successMessage });
     } catch {
-      setCopyStatus("error");
+      setCopyFeedback({
+        tone: "error",
+        message: "Clipboard access failed. You can still copy the snippet manually.",
+      });
     }
+  };
+
+  const handleCopyMarkdown = () =>
+    copyToClipboard(markdownSnippet, "Image Markdown copied to clipboard.");
+
+  const handleCopyText = () => {
+    if (!asciiResult) {
+      return;
+    }
+
+    return copyToClipboard(
+      createTextSnippet(asciiToText(asciiResult)),
+      "ASCII text block copied to clipboard.",
+    );
   };
 
   return (
@@ -338,9 +356,11 @@ export function AsciiAvatarApp() {
 
           <MarkdownSnippet
             disabled={!selectedFile}
-            copyStatus={copyStatus}
+            textDisabled={!asciiResult}
+            copyFeedback={copyFeedback}
             snippet={markdownSnippet}
             onCopy={handleCopyMarkdown}
+            onCopyText={handleCopyText}
           />
         </div>
       </section>
