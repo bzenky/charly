@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { PRESET_OPTIONS } from "@/lib/ascii/presets";
 import type {
   AsciiSettings,
@@ -16,8 +16,12 @@ type ControlsPanelProps = {
   onSettingsChange: (nextSettings: Partial<AsciiSettings>) => void;
 };
 
-function FieldLabel({ children }: { children: ReactNode }) {
-  return <label className="mb-2 block text-sm font-medium text-slate-200">{children}</label>;
+function FieldLabel({ children, htmlFor }: { children: ReactNode; htmlFor: string }) {
+  return (
+    <label htmlFor={htmlFor} className="mb-2 block text-sm font-medium text-slate-200">
+      {children}
+    </label>
+  );
 }
 
 export function ControlsPanel({
@@ -28,6 +32,8 @@ export function ControlsPanel({
   onCharacterSetChange,
   onSettingsChange,
 }: ControlsPanelProps) {
+  const id = useId();
+
   return (
     <section
       aria-disabled={disabled}
@@ -59,12 +65,15 @@ export function ControlsPanel({
         </div>
         <div>
           <div className="mb-2 flex items-center justify-between text-sm text-slate-200">
-            <span className="font-medium">Columns</span>
+            <label htmlFor={`${id}-columns`} className="font-medium">
+              Columns
+            </label>
             <span className="rounded-full bg-slate-800 px-3 py-1 text-xs text-slate-100">
               {settings.columns}
             </span>
           </div>
           <input
+            id={`${id}-columns`}
             type="range"
             min={20}
             max={120}
@@ -79,8 +88,9 @@ export function ControlsPanel({
         </div>
 
         <div>
-          <FieldLabel>Character preset</FieldLabel>
+          <FieldLabel htmlFor={`${id}-preset`}>Character preset</FieldLabel>
           <select
+            id={`${id}-preset`}
             value={selectedPreset}
             onChange={(event) => {
               onPresetChange(event.target.value as CharacterPresetSelection);
@@ -97,8 +107,9 @@ export function ControlsPanel({
         </div>
 
         <div>
-          <FieldLabel>Characters</FieldLabel>
+          <FieldLabel htmlFor={`${id}-characters`}>Characters</FieldLabel>
           <input
+            id={`${id}-characters`}
             type="text"
             value={settings.characterSet}
             onChange={(event) => {
@@ -115,8 +126,9 @@ export function ControlsPanel({
         </div>
 
         <div>
-          <FieldLabel>Output mode</FieldLabel>
+          <FieldLabel htmlFor={`${id}-output-mode`}>Output mode</FieldLabel>
           <select
+            id={`${id}-output-mode`}
             value={settings.outputMode}
             onChange={(event) => {
               onSettingsChange({ outputMode: event.target.value as AsciiSettings["outputMode"] });
@@ -131,9 +143,10 @@ export function ControlsPanel({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <FieldLabel>Background color</FieldLabel>
+            <FieldLabel htmlFor={`${id}-background`}>Background color</FieldLabel>
             <div className="flex items-center gap-3 rounded-2xl border border-slate-700 bg-slate-950/60 px-3 py-2">
               <input
+                id={`${id}-background`}
                 type="color"
                 value={settings.backgroundColor}
                 onChange={(event) => {
@@ -147,9 +160,10 @@ export function ControlsPanel({
           </div>
 
           <div>
-            <FieldLabel>Monochrome color</FieldLabel>
+            <FieldLabel htmlFor={`${id}-foreground`}>Monochrome color</FieldLabel>
             <div className="flex items-center gap-3 rounded-2xl border border-slate-700 bg-slate-950/60 px-3 py-2">
               <input
+                id={`${id}-foreground`}
                 type="color"
                 value={settings.foregroundColor}
                 onChange={(event) => {
@@ -165,10 +179,13 @@ export function ControlsPanel({
 
         <div>
           <div className="mb-2 flex items-center justify-between text-sm text-slate-200">
-            <span className="font-medium">Brightness</span>
+            <label htmlFor={`${id}-brightness`} className="font-medium">
+              Brightness
+            </label>
             <span>{settings.brightness}</span>
           </div>
           <input
+            id={`${id}-brightness`}
             type="range"
             min={-100}
             max={100}
@@ -184,10 +201,13 @@ export function ControlsPanel({
 
         <div>
           <div className="mb-2 flex items-center justify-between text-sm text-slate-200">
-            <span className="font-medium">Contrast</span>
+            <label htmlFor={`${id}-contrast`} className="font-medium">
+              Contrast
+            </label>
             <span>{settings.contrast}</span>
           </div>
           <input
+            id={`${id}-contrast`}
             type="range"
             min={-100}
             max={100}

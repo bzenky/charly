@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 type ExportPanelProps = {
   baseName: string;
@@ -42,6 +42,8 @@ export function ExportPanel({
   onExportPng,
   onExportSvg,
 }: ExportPanelProps) {
+  const filenameId = useId();
+
   return (
     <section
       aria-disabled={disabled}
@@ -58,8 +60,11 @@ export function ExportPanel({
         </p>
       </div>
 
-      <label className="mb-2 block text-sm font-medium text-slate-200">Filename</label>
+      <label htmlFor={filenameId} className="mb-2 block text-sm font-medium text-slate-200">
+        Filename
+      </label>
       <input
+        id={filenameId}
         type="text"
         value={baseName}
         onChange={(event) => {
