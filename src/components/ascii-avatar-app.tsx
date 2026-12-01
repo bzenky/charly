@@ -295,7 +295,7 @@ export function AsciiAvatarApp() {
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
-      <header className="rounded-3xl border border-slate-800 bg-slate-900/70 p-6 shadow-2xl shadow-slate-950/20 backdrop-blur">
+      <header className="rounded-3xl border border-slate-800 bg-slate-900/70 p-6 shadow-2xl shadow-slate-950/20 backdrop-blur-sm">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-2">
             <p className="text-sm font-medium uppercase tracking-[0.24em] text-cyan-300">
@@ -374,7 +374,7 @@ export function AsciiAvatarApp() {
           href="https://github.com/bzenky/charly"
           target="_blank"
           rel="noreferrer"
-          className="inline-flex max-w-full items-center gap-2 rounded-full border border-slate-700 bg-slate-950/40 px-4 py-2 font-medium text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-200 focus:outline-none focus:ring-2 focus:ring-cyan-400/60 focus:ring-offset-2 focus:ring-offset-slate-950"
+          className="inline-flex max-w-full items-center gap-2 rounded-full border border-slate-700 bg-slate-950/40 px-4 py-2 font-medium text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-200 focus:outline-hidden focus:ring-2 focus:ring-cyan-400/60 focus:ring-offset-2 focus:ring-offset-slate-950"
         >
           <GitHubIcon />
           <span className="truncate">github.com/bzenky/charly</span>

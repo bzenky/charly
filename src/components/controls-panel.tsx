@@ -154,7 +154,7 @@ export function ControlsPanel({
                   onSettingsChange({ backgroundColor: event.target.value });
                 }}
                 disabled={disabled}
-                className="h-10 w-12 rounded border-0 bg-transparent p-0 transition-opacity duration-200 disabled:cursor-not-allowed"
+                className="h-10 w-12 rounded-sm border-0 bg-transparent p-0 transition-opacity duration-200 disabled:cursor-not-allowed"
               />
               <span className="text-sm text-slate-200">{settings.backgroundColor}</span>
             </div>
@@ -172,7 +172,7 @@ export function ControlsPanel({
                 }}
                 disabled={foregroundDisabled}
                 aria-describedby={settings.outputMode !== "monochrome" ? `${id}-foreground-hint` : undefined}
-                className="h-10 w-12 rounded border-0 bg-transparent p-0 transition-opacity duration-200 disabled:cursor-not-allowed disabled:opacity-40"
+                className="h-10 w-12 rounded-sm border-0 bg-transparent p-0 transition-opacity duration-200 disabled:cursor-not-allowed disabled:opacity-40"
               />
               <span className="text-sm text-slate-200">{settings.foregroundColor}</span>
             </div>
@@ -237,7 +237,7 @@ export function ControlsPanel({
                 onSettingsChange({ invert: event.target.checked });
               }}
               disabled={disabled}
-              className="h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-400 accent-cyan-400 transition-all duration-200 disabled:cursor-not-allowed disabled:accent-slate-600"
+              className="h-4 w-4 rounded-sm border-slate-600 bg-slate-900 text-cyan-400 accent-cyan-400 transition-all duration-200 disabled:cursor-not-allowed disabled:accent-slate-600"
             />
             Invert brightness
           </label>
@@ -250,7 +250,7 @@ export function ControlsPanel({
                 onSettingsChange({ transparentBackground: event.target.checked });
               }}
               disabled={disabled}
-              className="h-4 w-4 rounded border-slate-600 bg-slate-900 text-cyan-400 accent-cyan-400 transition-all duration-200 disabled:cursor-not-allowed disabled:accent-slate-600"
+              className="h-4 w-4 rounded-sm border-slate-600 bg-slate-900 text-cyan-400 accent-cyan-400 transition-all duration-200 disabled:cursor-not-allowed disabled:accent-slate-600"
             />
             Transparent background
           </label>
