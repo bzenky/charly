@@ -1,24 +1,32 @@
 "use client";
 
+import { useId } from "react";
+
 export type CopyFeedback = { tone: "success" | "error"; message: string };
 
 type MarkdownSnippetProps = {
   snippet: string;
+  imageFolder: string;
   disabled: boolean;
   textDisabled: boolean;
   copyFeedback: CopyFeedback | null;
+  onImageFolderChange: (value: string) => void;
   onCopy: () => void | Promise<void>;
   onCopyText: () => void | Promise<void>;
 };
 
 export function MarkdownSnippet({
   snippet,
+  imageFolder,
   disabled,
   textDisabled,
   copyFeedback,
+  onImageFolderChange,
   onCopy,
   onCopyText,
 }: MarkdownSnippetProps) {
+  const folderId = useId();
+
   return (
     <section
       aria-disabled={disabled}
@@ -46,6 +54,22 @@ export function MarkdownSnippet({
           Copy
         </button>
       </div>
+
+      <label htmlFor={folderId} className="mb-2 block text-sm font-medium text-slate-200">
+        Image folder in your repository
+      </label>
+      <input
+        id={folderId}
+        type="text"
+        value={imageFolder}
+        onChange={(event) => {
+          onImageFolderChange(event.target.value);
+        }}
+        disabled={disabled}
+        placeholder="Leave empty for the repository root"
+        className="mb-4 w-full rounded-2xl border border-slate-700 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 transition-colors duration-200 placeholder:text-slate-500 disabled:cursor-not-allowed disabled:border-slate-800 disabled:text-slate-400"
+        spellCheck={false}
+      />
 
       <pre className="max-w-full overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/70 p-4 text-sm text-cyan-100 transition-colors duration-200">
         <code>

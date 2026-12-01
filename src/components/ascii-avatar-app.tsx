@@ -13,7 +13,7 @@ import {
   sanitizeBaseName,
 } from "@/lib/ascii/download-file";
 import { loadImageFromFile } from "@/lib/ascii/load-image";
-import { createMarkdownSnippet } from "@/lib/ascii/markdown";
+import { createMarkdownSnippet, DEFAULT_IMAGE_FOLDER } from "@/lib/ascii/markdown";
 import {
   CHARACTER_PRESETS,
   findPresetForCharacterSet,
@@ -86,6 +86,7 @@ export function AsciiAvatarApp() {
   const [exportError, setExportError] = useState<string | null>(null);
   const [exportBaseName, setExportBaseName] = useState("ascii-avatar");
   const [pngScale, setPngScale] = useState<PngScale>(2);
+  const [imageFolder, setImageFolder] = useState(DEFAULT_IMAGE_FOLDER);
   const [lastExportFormat, setLastExportFormat] = useState<ExportFormat>("svg");
   const [copyFeedback, setCopyFeedback] = useState<CopyFeedback | null>(null);
 
@@ -169,12 +170,12 @@ export function AsciiAvatarApp() {
 
   useEffect(() => {
     setCopyFeedback(null);
-  }, [exportBaseName, lastExportFormat, asciiResult]);
+  }, [exportBaseName, lastExportFormat, imageFolder, asciiResult]);
 
   const markdownSnippet = useMemo(() => {
     const fileName = buildDownloadFilename(exportBaseName, lastExportFormat);
-    return createMarkdownSnippet(fileName);
-  }, [exportBaseName, lastExportFormat]);
+    return createMarkdownSnippet(fileName, imageFolder);
+  }, [exportBaseName, lastExportFormat, imageFolder]);
 
   const handleFileSelect = (file: File | null) => {
     if (!file) {
@@ -359,6 +360,8 @@ export function AsciiAvatarApp() {
             textDisabled={!asciiResult}
             copyFeedback={copyFeedback}
             snippet={markdownSnippet}
+            imageFolder={imageFolder}
+            onImageFolderChange={setImageFolder}
             onCopy={handleCopyMarkdown}
             onCopyText={handleCopyText}
           />
