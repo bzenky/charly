@@ -26,6 +26,7 @@ This project was conceived, designed, and built entirely with AI.
 - `npm run build`
 - `npm run start`
 - `npm run test`
+- `npm run typecheck`
 
 ## Privacy
 
