@@ -39,6 +39,36 @@ describe("renderAsciiToSvg", () => {
     expect(svg).toContain("<rect width=\"100%\" height=\"100%\" fill=\"#000000\" />");
   });
 
+  it("keeps partial transparency as fill-opacity", () => {
+    const svg = renderAsciiToSvg(result, settings, { fontSize: 16, padding: 8 });
+
+    expect(svg).toContain('fill="#00ffff" fill-opacity="0.5"');
+  });
+
+  it("merges same-colored neighbours into one positioned run per row", () => {
+    const white = { red: 255, green: 255, blue: 255, alpha: 255 };
+    const svg = renderAsciiToSvg(
+      {
+        ...result,
+        columns: 4,
+        cells: [
+          [
+            { ...white, character: "a" },
+            { ...white, character: "b" },
+            { ...white, character: " " },
+            { ...white, character: "c" },
+          ],
+        ],
+      },
+      settings,
+      { fontSize: 10, padding: 0 },
+    );
+
+    expect(svg.match(/<text /g)).toHaveLength(1);
+    expect(svg).toContain('<tspan x="0 6.2" fill="#ffffff">ab</tspan>');
+    expect(svg).toContain('<tspan x="18.6" fill="#ffffff">c</tspan>');
+  });
+
   it("omits the background rectangle for transparent exports", () => {
     const svg = renderAsciiToSvg(result, {
       ...settings,

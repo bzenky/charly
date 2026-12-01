@@ -4,8 +4,7 @@ import {
   DEFAULT_LINE_HEIGHT,
   DEFAULT_PADDING,
 } from "@/lib/ascii/render-constants";
-import { rgbaToCss } from "@/lib/ascii/render-canvas";
-import type { AsciiResult, AsciiSettings } from "@/types/ascii";
+import type { AsciiCell, AsciiResult, AsciiSettings } from "@/types/ascii";
 
 export type SvgRenderOptions = {
   fontSize?: number;
@@ -22,6 +21,31 @@ export function escapeXml(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
+function formatNumber(value: number): string {
+  return String(Math.round(value * 100) / 100);
+}
+
+function toHex(cell: AsciiCell): string {
+  return `#${[cell.red, cell.green, cell.blue]
+    .map((channel) => channel.toString(16).padStart(2, "0"))
+    .join("")}`;
+}
+
+function fillAttributes(cell: AsciiCell): string {
+  const fill = `fill="${toHex(cell)}"`;
+
+  if (cell.alpha >= 255) {
+    return fill;
+  }
+
+  return `${fill} fill-opacity="${formatNumber(Math.max(0, cell.alpha) / 255)}"`;
+}
+
+/**
+ * Renders one `<text>` per row. Consecutive visible cells that share a color
+ * become a single `<tspan>` whose `x` list pins every glyph to its grid column,
+ * so alignment never depends on the viewer's font metrics.
+ */
 export function renderAsciiToSvg(
   result: AsciiResult,
   settings: AsciiSettings,
@@ -34,29 +58,49 @@ export function renderAsciiToSvg(
   const lineHeightPx = fontSize * lineHeight;
   const width = Math.ceil(result.columns * cellWidth + padding * 2);
   const height = Math.ceil(result.rows * lineHeightPx + padding * 2);
-  const textElements: string[] = [];
+  const rowElements: string[] = [];
 
   for (let rowIndex = 0; rowIndex < result.rows; rowIndex += 1) {
-    const row = result.cells[rowIndex];
+    const row = result.cells[rowIndex] ?? [];
+    const spans: string[] = [];
+    let runFill = "";
+    let runX: string[] = [];
+    let runText = "";
+
+    const flushRun = () => {
+      if (runText) {
+        spans.push(`<tspan x="${runX.join(" ")}" ${runFill}>${escapeXml(runText)}</tspan>`);
+      }
+
+      runFill = "";
+      runX = [];
+      runText = "";
+    };
 
     for (let columnIndex = 0; columnIndex < result.columns; columnIndex += 1) {
       const cell = row[columnIndex];
 
       if (!cell || cell.character === " ") {
+        flushRun();
         continue;
       }
 
-      const x = padding + columnIndex * cellWidth;
-      const y = padding + rowIndex * lineHeightPx + fontSize;
+      const fill = fillAttributes(cell);
 
-      textElements.push(
-        `<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" fill="${rgbaToCss(
-          cell.red,
-          cell.green,
-          cell.blue,
-          cell.alpha,
-        )}" font-size="${fontSize}" xml:space="preserve">${escapeXml(cell.character)}</text>`,
-      );
+      if (fill !== runFill) {
+        flushRun();
+        runFill = fill;
+      }
+
+      runX.push(formatNumber(padding + columnIndex * cellWidth));
+      runText += cell.character;
+    }
+
+    flushRun();
+
+    if (spans.length > 0) {
+      const y = formatNumber(padding + rowIndex * lineHeightPx + fontSize);
+      rowElements.push(`<text y="${y}">${spans.join("")}</text>`);
     }
   }
 
@@ -66,9 +110,9 @@ export function renderAsciiToSvg(
 
   return [
     `<?xml version="1.0" encoding="UTF-8"?>`,
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Charly ASCII avatar" font-family="${escapeXml(ASCII_FONT_FAMILY)}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Charly ASCII avatar" font-family="${escapeXml(ASCII_FONT_FAMILY)}" font-size="${formatNumber(fontSize)}">`,
     background,
-    ...textElements,
+    ...rowElements,
     `</svg>`,
   ]
     .filter(Boolean)
