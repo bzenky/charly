@@ -33,6 +33,7 @@ export function ControlsPanel({
   onSettingsChange,
 }: ControlsPanelProps) {
   const id = useId();
+  const foregroundDisabled = disabled || settings.outputMode !== "monochrome";
 
   return (
     <section
@@ -169,11 +170,17 @@ export function ControlsPanel({
                 onChange={(event) => {
                   onSettingsChange({ foregroundColor: event.target.value });
                 }}
-                disabled={disabled}
-                className="h-10 w-12 rounded border-0 bg-transparent p-0 transition-opacity duration-200 disabled:cursor-not-allowed"
+                disabled={foregroundDisabled}
+                aria-describedby={settings.outputMode !== "monochrome" ? `${id}-foreground-hint` : undefined}
+                className="h-10 w-12 rounded border-0 bg-transparent p-0 transition-opacity duration-200 disabled:cursor-not-allowed disabled:opacity-40"
               />
               <span className="text-sm text-slate-200">{settings.foregroundColor}</span>
             </div>
+            {settings.outputMode !== "monochrome" ? (
+              <p id={`${id}-foreground-hint`} className="mt-2 text-xs text-slate-400">
+                Only used in monochrome mode.
+              </p>
+            ) : null}
           </div>
         </div>
 
