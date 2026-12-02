@@ -1,12 +1,14 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { fetchGitHubAvatar, parseGitHubUsername } from "@/lib/ascii/github-avatar";
 
 type AvatarUploaderProps = {
   previewUrl: string | null;
   error: string | null;
   isLoading: boolean;
   onFileSelect: (file: File | null) => void;
+  onError: (message: string) => void;
 };
 
 export function AvatarUploader({
@@ -14,9 +16,45 @@ export function AvatarUploader({
   error,
   isLoading,
   onFileSelect,
+  onError,
 }: AvatarUploaderProps) {
   const inputId = useId();
+  const usernameId = useId();
   const [isDragging, setIsDragging] = useState(false);
+  const [username, setUsername] = useState("");
+  const [isFetchingAvatar, setIsFetchingAvatar] = useState(false);
+  const avatarRequestRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => avatarRequestRef.current?.abort(), []);
+
+  const handleGitHubSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const login = parseGitHubUsername(username);
+
+    if (!login) {
+      onError("Enter a valid GitHub username, like octocat.");
+      return;
+    }
+
+    avatarRequestRef.current?.abort();
+    const controller = new AbortController();
+    avatarRequestRef.current = controller;
+    setIsFetchingAvatar(true);
+
+    try {
+      onFileSelect(await fetchGitHubAvatar(login, controller.signal));
+    } catch (error: unknown) {
+      if (!controller.signal.aborted) {
+        onError(error instanceof Error ? error.message : "Could not load that GitHub avatar.");
+      }
+    } finally {
+      if (avatarRequestRef.current === controller) {
+        avatarRequestRef.current = null;
+        setIsFetchingAvatar(false);
+      }
+    }
+  };
 
   return (
     <section className="min-w-0 rounded-3xl border border-slate-800 bg-slate-900/70 p-5 shadow-lg shadow-slate-950/10">
@@ -27,7 +65,7 @@ export function AvatarUploader({
             Supports JPG, PNG, and WebP up to 10 MB.
           </p>
         </div>
-        {isLoading ? (
+        {isLoading || isFetchingAvatar ? (
           <span className="rounded-full bg-slate-800 px-3 py-1 text-xs text-slate-200">
             Loading...
           </span>
@@ -71,6 +109,37 @@ export function AvatarUploader({
           event.currentTarget.value = "";
         }}
       />
+
+      <form onSubmit={handleGitHubSubmit} className="mt-4">
+        <label htmlFor={usernameId} className="mb-2 block text-sm font-medium text-slate-200">
+          Or use a GitHub avatar
+        </label>
+        <div className="flex gap-2">
+          <input
+            id={usernameId}
+            type="text"
+            value={username}
+            onChange={(event) => {
+              setUsername(event.target.value);
+            }}
+            placeholder="GitHub username"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            className="min-w-0 flex-1 rounded-2xl border border-slate-700 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 transition-colors duration-200 placeholder:text-slate-500"
+          />
+          <button
+            type="submit"
+            disabled={isFetchingAvatar || !username.trim()}
+            className="shrink-0 rounded-2xl bg-cyan-400 px-4 py-2 text-sm font-medium text-slate-950 transition-all duration-200 hover:bg-cyan-300 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-300"
+          >
+            {isFetchingAvatar ? "Loading..." : "Load"}
+          </button>
+        </div>
+        <p className="mt-2 text-xs text-slate-400">
+          Downloads the public avatar from GitHub, then processes it in your browser.
+        </p>
+      </form>
 
       {error ? (
         <p className="mt-4 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100" role="alert">

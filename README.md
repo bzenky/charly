@@ -7,6 +7,7 @@ This project was conceived, designed, and built entirely with AI.
 ## Features
 
 - Local image upload with validation
+- Load any public GitHub avatar by username or profile URL
 - Colored and monochrome ASCII rendering
 - Adjustable resolution, character presets, brightness, contrast, inversion, and background color
 - Real-time canvas preview

@@ -242,7 +242,7 @@ export function AsciiAvatarApp() {
               Turn an avatar into README-ready ASCII art
             </h1>
             <p className="max-w-3xl text-sm text-slate-300 sm:text-base">
-              Upload a JPG, PNG, or WebP image, tune the ASCII output in real time,
+              Upload a JPG, PNG, or WebP image or load a GitHub avatar, tune the ASCII output in real time,
               then export it as PNG or SVG. All processing stays local in your
               browser.
             </p>
@@ -261,6 +261,7 @@ export function AsciiAvatarApp() {
             error={uploadError}
             isLoading={loadedImage.isLoading}
             onFileSelect={handleFileSelect}
+            onError={setValidationError}
           />
 
           <ControlsPanel
