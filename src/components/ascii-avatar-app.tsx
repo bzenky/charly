@@ -47,6 +47,7 @@ const DEFAULT_SETTINGS: AsciiSettings = {
   contrast: 0,
   invert: false,
   transparentBackground: false,
+  crop: "original",
 };
 
 type ExportFormat = "png" | "svg";
@@ -262,6 +263,7 @@ export function AsciiAvatarApp() {
             isLoading={loadedImage.isLoading}
             onFileSelect={handleFileSelect}
             onError={setValidationError}
+            crop={settings.crop}
           />
 
           <ControlsPanel

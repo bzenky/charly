@@ -3,8 +3,10 @@ import {
   adjustChannel,
   calculateBrightness,
   calculateRows,
+  circleCoverage,
   compositeRgba,
   getCharacter,
+  getSourceRect,
   isDarkColor,
   parseHexColor,
 } from "@/lib/ascii/convert-image";
@@ -28,6 +30,23 @@ describe("convert-image helpers", () => {
   it("detects dark background colors", () => {
     expect(isDarkColor(parseHexColor("#020617"))).toBe(true);
     expect(isDarkColor(parseHexColor("#ffffff"))).toBe(false);
+  });
+
+  it("keeps the whole image for the original crop", () => {
+    expect(getSourceRect(400, 300, "original")).toEqual({ x: 0, y: 0, width: 400, height: 300 });
+  });
+
+  it("center-crops to a square for square and circle crops", () => {
+    expect(getSourceRect(400, 300, "square")).toEqual({ x: 50, y: 0, width: 300, height: 300 });
+    expect(getSourceRect(300, 500, "circle")).toEqual({ x: 0, y: 100, width: 300, height: 300 });
+  });
+
+  it("masks corners fully, keeps the center, and softens the edge", () => {
+    expect(circleCoverage(0, 0, 40, 22)).toBe(0);
+    expect(circleCoverage(20, 11, 40, 22)).toBe(1);
+
+    const edgeCoverages = Array.from({ length: 22 }, (_, row) => circleCoverage(4, row, 40, 22));
+    expect(edgeCoverages.some((coverage) => coverage > 0 && coverage < 1)).toBe(true);
   });
 
   it("calculates rows with monospace aspect-ratio correction", () => {

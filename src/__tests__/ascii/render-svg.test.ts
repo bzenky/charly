@@ -26,6 +26,7 @@ const settings: AsciiSettings = {
   contrast: 0,
   invert: false,
   transparentBackground: false,
+  crop: "original",
 };
 
 describe("renderAsciiToSvg", () => {

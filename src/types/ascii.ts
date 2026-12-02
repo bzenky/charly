@@ -9,6 +9,8 @@ export type CharacterPresetKey =
 
 export type CharacterPresetSelection = CharacterPresetKey | "custom";
 
+export type CropShape = "original" | "square" | "circle";
+
 export type AsciiSettings = {
   columns: number;
   characterSet: string;
@@ -19,6 +21,7 @@ export type AsciiSettings = {
   contrast: number;
   invert: boolean;
   transparentBackground: boolean;
+  crop: CropShape;
 };
 
 export type AsciiCell = {

@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useId, useRef, useState, type FormEvent } from "react";
 import { fetchGitHubAvatar, parseGitHubUsername } from "@/lib/ascii/github-avatar";
+import type { CropShape } from "@/types/ascii";
 
 type AvatarUploaderProps = {
   previewUrl: string | null;
@@ -9,6 +10,7 @@ type AvatarUploaderProps = {
   isLoading: boolean;
   onFileSelect: (file: File | null) => void;
   onError: (message: string) => void;
+  crop: CropShape;
 };
 
 export function AvatarUploader({
@@ -17,6 +19,7 @@ export function AvatarUploader({
   isLoading,
   onFileSelect,
   onError,
+  crop,
 }: AvatarUploaderProps) {
   const inputId = useId();
   const usernameId = useId();
@@ -179,7 +182,9 @@ export function AvatarUploader({
           <img
             src={previewUrl}
             alt="Original uploaded avatar preview"
-            className="aspect-square w-full object-cover"
+            className={`aspect-square w-full transition-[border-radius] duration-200 ${
+              crop === "original" ? "object-contain" : "object-cover"
+            } ${crop === "circle" ? "rounded-full" : ""}`}
           />
         ) : (
           <div className="flex aspect-square items-center justify-center px-6 text-center text-sm text-slate-400">

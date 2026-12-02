@@ -1,4 +1,4 @@
-import type { AsciiResult, AsciiSettings } from "@/types/ascii";
+import type { AsciiResult, AsciiSettings, CropShape } from "@/types/ascii";
 import { CHARACTER_ASPECT_RATIO } from "@/lib/ascii/render-constants";
 
 export type RgbColor = {
@@ -109,16 +109,57 @@ export function getCharacter(
   return normalizedCharacters[index] ?? " ";
 }
 
+export type SourceRect = { x: number; y: number; width: number; height: number };
+
+/** The part of the image to convert: everything, or a centered square for square and circle crops. */
+export function getSourceRect(width: number, height: number, crop: CropShape): SourceRect {
+  if (crop === "original") {
+    return { x: 0, y: 0, width, height };
+  }
+
+  const side = Math.min(width, height);
+  return { x: (width - side) / 2, y: (height - side) / 2, width: side, height: side };
+}
+
+/**
+ * Fraction of a grid cell inside the ellipse inscribed in the grid, sampled
+ * `samples`² times so edge cells fade instead of stair-stepping. Rows are
+ * aspect-corrected, so the ellipse renders as a circle.
+ */
+export function circleCoverage(
+  column: number,
+  row: number,
+  columns: number,
+  rows: number,
+  samples = 4,
+): number {
+  let inside = 0;
+
+  for (let sampleY = 0; sampleY < samples; sampleY += 1) {
+    for (let sampleX = 0; sampleX < samples; sampleX += 1) {
+      const x = ((column + (sampleX + 0.5) / samples) / columns) * 2 - 1;
+      const y = ((row + (sampleY + 0.5) / samples) / rows) * 2 - 1;
+
+      if (x * x + y * y <= 1) {
+        inside += 1;
+      }
+    }
+  }
+
+  return inside / (samples * samples);
+}
+
 export function convertImageToAscii(
   image: HTMLImageElement,
   settings: AsciiSettings,
 ): AsciiResult {
   const columns = clamp(Math.round(settings.columns), 20, 120);
-  const rows = calculateRows(
-    columns,
+  const source = getSourceRect(
     image.naturalWidth || image.width,
     image.naturalHeight || image.height,
+    settings.crop,
   );
+  const rows = calculateRows(columns, source.width, source.height);
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d", { willReadFrequently: true });
 
@@ -129,7 +170,7 @@ export function convertImageToAscii(
   canvas.width = columns;
   canvas.height = rows;
   context.clearRect(0, 0, columns, rows);
-  context.drawImage(image, 0, 0, columns, rows);
+  context.drawImage(image, source.x, source.y, source.width, source.height, 0, 0, columns, rows);
 
   const imageData = context.getImageData(0, 0, columns, rows);
   const cells = [] as AsciiResult["cells"];
@@ -148,7 +189,9 @@ export function convertImageToAscii(
 
     for (let columnIndex = 0; columnIndex < columns; columnIndex += 1) {
       const pixelIndex = (rowIndex * columns + columnIndex) * 4;
-      const sourceAlpha = imageData.data[pixelIndex + 3];
+      const mask =
+        settings.crop === "circle" ? circleCoverage(columnIndex, rowIndex, columns, rows) : 1;
+      const sourceAlpha = Math.round(imageData.data[pixelIndex + 3] * mask);
       const sampledColor = {
         red: adjustChannel(
           imageData.data[pixelIndex],
@@ -201,8 +244,8 @@ export function convertImageToAscii(
     columns,
     rows,
     cells,
-    sourceWidth: image.naturalWidth || image.width,
-    sourceHeight: image.naturalHeight || image.height,
+    sourceWidth: source.width,
+    sourceHeight: source.height,
     characterAspectRatio: CHARACTER_ASPECT_RATIO,
   };
 }

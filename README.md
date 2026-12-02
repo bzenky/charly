@@ -9,6 +9,7 @@ This project was conceived, designed, and built entirely with AI.
 - Local image upload (drag and drop, file picker, or paste from the clipboard) with validation
 - Load any public GitHub avatar by username or profile URL
 - Colored and monochrome ASCII rendering
+- Square and circular crops, with a transparent circle for round avatars
 - Adjustable resolution, character presets, brightness, contrast, inversion, and background color
 - Real-time canvas preview
 - PNG and SVG export

@@ -127,6 +127,23 @@ export function ControlsPanel({
         </div>
 
         <div>
+          <FieldLabel htmlFor={`${id}-crop`}>Crop</FieldLabel>
+          <select
+            id={`${id}-crop`}
+            value={settings.crop}
+            onChange={(event) => {
+              onSettingsChange({ crop: event.target.value as AsciiSettings["crop"] });
+            }}
+            disabled={disabled}
+            className="w-full rounded-2xl border border-slate-700 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 transition-colors duration-200 disabled:cursor-not-allowed disabled:border-slate-800 disabled:text-slate-400"
+          >
+            <option value="original">Original</option>
+            <option value="square">Square (centered)</option>
+            <option value="circle">Circle</option>
+          </select>
+        </div>
+
+        <div>
           <FieldLabel htmlFor={`${id}-output-mode`}>Output mode</FieldLabel>
           <select
             id={`${id}-output-mode`}
