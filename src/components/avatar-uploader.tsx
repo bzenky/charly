@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, type FormEvent } from "react";
 import { fetchGitHubAvatar, parseGitHubUsername } from "@/lib/ascii/github-avatar";
 
 type AvatarUploaderProps = {
@@ -26,6 +26,33 @@ export function AvatarUploader({
   const avatarRequestRef = useRef<AbortController | null>(null);
 
   useEffect(() => () => avatarRequestRef.current?.abort(), []);
+
+  const handlePaste = useEffectEvent((event: ClipboardEvent) => {
+    const clipboard = event.clipboardData;
+    const image = Array.from(clipboard?.files ?? []).find((file) => file.type.startsWith("image/"));
+
+    if (!image) {
+      return;
+    }
+
+    // Let text pastes into fields (like the username box) behave normally.
+    const target = event.target;
+    const isEditing =
+      target instanceof HTMLElement && (target.isContentEditable || target.matches("input, textarea"));
+
+    if (isEditing && clipboard?.types.includes("text/plain")) {
+      return;
+    }
+
+    event.preventDefault();
+    onFileSelect(image);
+  });
+
+  useEffect(() => {
+    const listener = (event: ClipboardEvent) => handlePaste(event);
+    window.addEventListener("paste", listener);
+    return () => window.removeEventListener("paste", listener);
+  }, []);
 
   const handleGitHubSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -92,7 +119,7 @@ export function AvatarUploader({
         }`}
       >
         <span className="text-sm font-medium text-white">
-          Drop an image here or click to browse
+          Drop or paste an image here, or click to browse
         </span>
         <span className="mt-2 text-xs text-slate-400">
           Files stay on your device and are processed locally.
